@@ -11,6 +11,7 @@ export interface SidebarUser {
   name: string | null;
   email: string | null;
   image: string | null;
+  language?: string | null;
   xp: number;
   level: number;
   streak: number;

@@ -13,6 +13,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
         name: user.name,
         email: user.email,
         image: user.image,
+        language: user.language,
         xp: user.xp,
         level: user.level,
         streak: user.streak,

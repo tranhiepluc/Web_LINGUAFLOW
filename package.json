@@ -5,7 +5,7 @@
   "description": "LINGUAFLOW - Học từ vựng tiếng Anh & tiếng Trung. Ghi nhớ lâu hơn. Sử dụng tự nhiên hơn.",
   "scripts": {
     "dev": "next dev",
-    "build": "prisma generate && next build",
+    "build": "prisma generate && node scripts/vercel-db-setup.mjs && next build",
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",

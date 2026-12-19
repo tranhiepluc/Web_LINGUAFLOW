@@ -10,9 +10,12 @@ export interface DropdownProps {
   className?: string;
 }
 
+const DropdownContext = React.createContext<{ close: () => void } | null>(null);
+
 export function Dropdown({ trigger, children, align = "end", className }: DropdownProps) {
   const [open, setOpen] = React.useState(false);
   const ref = React.useRef<HTMLDivElement>(null);
+  const close = React.useCallback(() => setOpen(false), []);
 
   React.useEffect(() => {
     if (!open) return;
@@ -35,28 +38,30 @@ export function Dropdown({ trigger, children, align = "end", className }: Dropdo
   }, [open]);
 
   return (
-    <div ref={ref} className="relative">
-      <div
-        onClick={() => setOpen((v) => !v)}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        className="cursor-pointer"
-      >
-        {trigger}
-      </div>
-      {open && (
+    <DropdownContext.Provider value={{ close }}>
+      <div ref={ref} className="relative">
         <div
-          role="menu"
-          className={cn(
-            "absolute z-40 mt-2 min-w-52 animate-scale-in rounded-2xl border border-border bg-popover p-1.5 shadow-lg",
-            align === "end" ? "right-0" : "left-0",
-            className,
-          )}
+          onClick={() => setOpen((v) => !v)}
+          aria-haspopup="menu"
+          aria-expanded={open}
+          className="cursor-pointer"
         >
-          {children}
+          {trigger}
         </div>
-      )}
-    </div>
+        {open && (
+          <div
+            role="menu"
+            className={cn(
+              "absolute z-40 mt-2 min-w-52 animate-scale-in rounded-2xl border border-border bg-popover p-1.5 shadow-lg",
+              align === "end" ? "right-0" : "left-0",
+              className,
+            )}
+          >
+            {children}
+          </div>
+        )}
+      </div>
+    </DropdownContext.Provider>
   );
 }
 
@@ -66,12 +71,14 @@ export function DropdownItem({
   onSelect,
   ...props
 }: React.HTMLAttributes<HTMLButtonElement> & { onSelect?: () => void }) {
+  const ctx = React.useContext(DropdownContext);
   return (
     <button
       type="button"
       role="menuitem"
       onClick={(e) => {
         e.stopPropagation();
+        ctx?.close();
         onSelect?.();
       }}
       className={cn(

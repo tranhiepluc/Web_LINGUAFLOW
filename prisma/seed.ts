@@ -309,26 +309,36 @@ async function seedDemoUser(enIds: string[], cnIds: string[]) {
 async function main() {
   console.log("🌱 Seeding LINGUAFLOW database...\n");
 
-  // Xóa dữ liệu cũ (dev seed idempotent)
-  await prisma.reviewRecord.deleteMany();
-  await prisma.quizQuestion.deleteMany();
-  await prisma.quiz.deleteMany();
-  await prisma.reviewSession.deleteMany();
-  await prisma.learningSession.deleteMany();
-  await prisma.userAchievement.deleteMany();
-  await prisma.dailyProgress.deleteMany();
-  await prisma.aIMessage.deleteMany();
-  await prisma.aIConversation.deleteMany();
-  await prisma.topicVocabulary.deleteMany();
-  await prisma.userVocabulary.deleteMany();
-  await prisma.vocabulary.deleteMany();
-  await prisma.topic.deleteMany();
-  await prisma.achievement.deleteMany();
-  await prisma.session.deleteMany();
-  await prisma.account.deleteMany();
-  await prisma.userSettings.deleteMany();
-  await prisma.profile.deleteMany();
-  await prisma.user.deleteMany();
+  const existingVocab = await prisma.vocabulary.count();
+  const forceReset = process.env.SEED_RESET === "true";
+
+  if (existingVocab > 0 && !forceReset) {
+    console.log(`⏭️  Database already has ${existingVocab} vocabulary records — skipping seed to preserve existing data.`);
+    return;
+  }
+
+  if (forceReset) {
+    // Chỉ xóa dữ liệu cũ khi chạy với SEED_RESET=true
+    await prisma.reviewRecord.deleteMany();
+    await prisma.quizQuestion.deleteMany();
+    await prisma.quiz.deleteMany();
+    await prisma.reviewSession.deleteMany();
+    await prisma.learningSession.deleteMany();
+    await prisma.userAchievement.deleteMany();
+    await prisma.dailyProgress.deleteMany();
+    await prisma.aIMessage.deleteMany();
+    await prisma.aIConversation.deleteMany();
+    await prisma.topicVocabulary.deleteMany();
+    await prisma.userVocabulary.deleteMany();
+    await prisma.vocabulary.deleteMany();
+    await prisma.topic.deleteMany();
+    await prisma.achievement.deleteMany();
+    await prisma.session.deleteMany();
+    await prisma.account.deleteMany();
+    await prisma.userSettings.deleteMany();
+    await prisma.profile.deleteMany();
+    await prisma.user.deleteMany();
+  }
 
   const topicIds = await upsertTopics();
   console.log(`✅ ${topicIds.size} topics`);

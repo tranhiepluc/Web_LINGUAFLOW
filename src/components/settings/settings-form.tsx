@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
 import { useTheme } from "next-themes";
 import { toast } from "sonner";
 import { BellRing, BookOpenCheck, Palette, Save, Volume2 } from "lucide-react";
@@ -30,6 +32,8 @@ export interface SettingsInitial {
 }
 
 export function SettingsForm({ initial }: { initial: SettingsInitial }) {
+  const router = useRouter();
+  const { update } = useSession();
   const { setTheme } = useTheme();
   const [form, setForm] = useState(initial);
   const [saving, setSaving] = useState(false);
@@ -59,6 +63,8 @@ export function SettingsForm({ initial }: { initial: SettingsInitial }) {
         notifyStreak: form.notifyStreak,
         notifyAchievements: form.notifyAchievements,
       });
+      await update({ language: form.language, name: form.name });
+      router.refresh();
       toast.success("Đã lưu cài đặt ✅");
     } catch (error) {
       toast.error(toVietnameseMessage(error));

@@ -61,9 +61,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (token.id && (trigger === "update" || !token.language)) {
         const u = await prisma.user.findUnique({
           where: { id: token.id as string },
-          select: { language: true },
+          select: { language: true, name: true, image: true },
         });
-        if (u) token.language = u.language;
+        if (u) {
+          token.language = u.language;
+          if (u.name !== null) token.name = u.name;
+          if (u.image !== null) token.picture = u.image;
+        }
       }
       return token;
     },

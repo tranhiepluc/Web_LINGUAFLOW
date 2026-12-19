@@ -16,12 +16,26 @@ import { getLanguageFlag, getLanguageLabel } from "./nav-items";
 import { getNotificationsAction, updateLanguagePrefAction } from "@/lib/actions";
 import { toVietnameseMessage } from "@/lib/errors";
 import type { NotificationItem } from "@/types";
+import type { SidebarUser } from "./sidebar";
 
-export function Header({ mobileMenuOpen }: { mobileMenuOpen: (open: boolean) => void }) {
+export function Header({
+  user,
+  mobileMenuOpen,
+}: {
+  user?: SidebarUser;
+  mobileMenuOpen: (open: boolean) => void;
+}) {
   const router = useRouter();
   const { data: session, update } = useSession();
   const { theme, setTheme } = useTheme();
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+
+  const syncedLanguage = user?.language ?? session?.user?.language ?? "both";
+  const [language, setLanguage] = useState<string>(syncedLanguage);
+
+  useEffect(() => {
+    setLanguage(syncedLanguage);
+  }, [syncedLanguage]);
 
   useEffect(() => {
     let cancelled = false;
@@ -35,23 +49,24 @@ export function Header({ mobileMenuOpen }: { mobileMenuOpen: (open: boolean) => 
     };
   }, []);
 
-  const language = session?.user?.language ?? "both";
-
   const changeLanguage = async (lang: "english" | "chinese" | "both") => {
     if (lang === language) return;
+    const prev = language;
+    setLanguage(lang);
     try {
       await updateLanguagePrefAction(lang);
-      await update();
+      await update({ language: lang });
       toast.success(`Đã chuyển sang học: ${getLanguageLabel(lang)}`);
       router.refresh();
     } catch (error) {
+      setLanguage(prev);
       toast.error(toVietnameseMessage(error));
     }
   };
 
-  const userName = session?.user?.name || null;
-  const userEmail = session?.user?.email || null;
-  const userImage = session?.user?.image || null;
+  const userName = user?.name ?? session?.user?.name ?? null;
+  const userEmail = user?.email ?? session?.user?.email ?? null;
+  const userImage = user?.image ?? session?.user?.image ?? null;
 
   const themes = [
     { value: "light", label: "Sáng" },

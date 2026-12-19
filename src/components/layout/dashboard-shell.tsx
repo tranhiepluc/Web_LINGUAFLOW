@@ -18,7 +18,7 @@ export function DashboardShell({
     <div className="min-h-dvh">
       <Sidebar user={user} />
       <div className="flex min-h-dvh flex-col lg:pl-[264px]">
-        <Header mobileMenuOpen={setMobileNavOpen} />
+        <Header user={user} mobileMenuOpen={setMobileNavOpen} />
         <main className="w-full flex-1 px-4 pb-24 pt-6 sm:px-6 lg:pb-10 lg:pt-8">
           <div className="mx-auto w-full max-w-6xl">{children}</div>
         </main>
